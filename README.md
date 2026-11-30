@@ -79,7 +79,7 @@ node index.js
 
 ---
 
-# 🧑‍💻 **Owner** | Sila Tech 
+#|🧑‍💻 **Owner** | Sila Tech |
 
 ---
 
