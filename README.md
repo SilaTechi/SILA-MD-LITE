@@ -33,14 +33,14 @@
 <br/>
 
 ```js
-> *ᴘᴏᴡᴇʀᴇᴅ ʙʏ sɪʟᴀ ᴛᴇᴄʜ*
+> ᴘᴏᴡᴇʀᴇᴅ ʙʏ sɪʟᴀ ᴛᴇᴄʜ
 ```
 
 </div>
 
 ---
 
-## ⚡ SILA-MD-LITE
+##  SILA-MD-LITE
 
 Fast & lightweight WhatsApp bot with **300+ commands**: downloads, AI, view-once saver, fonts, games, group tools & more.
 
@@ -60,7 +60,7 @@ Fast & lightweight WhatsApp bot with **300+ commands**: downloads, AI, view-once
 
 ---
 
-## 🚀 DEPLOYMENT
+##  DEPLOYMENT
 
 ### 1️⃣ Deploy to Heroku
 Tap the **DEPLOY TO HEROKU** button above or:
@@ -79,36 +79,6 @@ node index.js
 
 ---
 
-## 🧩 COMMANDS HIGHLIGHT
-
-| Category | Commands |
-|----------|----------|
-| 🤖 **AI** | `.ai` `.gpt` `.gemini` `.deepseek` `.blackbox` `.glm` `.talkai` `.notegot` `.aiw3` |
-| ⬇️ **DOWNLOAD** | `.play` `.song` `.video` `.video2` `.tiktok` `.fb` `.spotify` `.apk` `.webzip` |
-| 🔓 **VIEW-ONCE** | `.vv` (public) · `.vv2` (owner DM) — text + media |
-| 🔤 **FONTS** | `.font` — styles 12 (bold, italic, mono, fancy, script, gothic, double...) |
-| 🎮 **GAMES** | `.rps` `.slots` `.dice` `.guessnum` `.roulette` `.blackjack` `.wheel` `.lottery` |
-| 🎉 **FUN** | `.roast` `.pickup` `.lovetest` `.ship` `.iq` `.aura` `.vibecheck` `.simprate` |
-| 🧰 **TOOLS** | `.calc` `.qr` `.wiki` `.define` `.currency` `.shorten` `.passgen` `.base64` `.morse` |
-| 👥 **GROUP** | `.tagall` `.hidetag` `.antilink` `.antibadword` `.welcome` `.warn` `.antimedia` |
-| 🛠️ **OWNER** | `.mode` `.autostatus` `.setpp` `.sudo` `.ban` `.broadcast` |
-
-📌 Full list: send **.menu2** kwa bot — menu ya automatic A→Z na TOTAL CMDS.
-
----
-
-## ✨ FEATURES
-
-- 📱 **Multi-Device** — Baileys @whiskeysockets (rc14+)
-- 🔓 **View-once saver** — text, image, video, voice, document
-- 🔤 **Font engine** — fonts 12 zinazo-apply kwenye majibu yote
-- 🌍 **Translation** — jibu kwa lugha yoyote (`.setlang`)
-- 🤖 **Smart chatbot** — inajijua: SILA-MD-LITE na Sila Tech
-- 🛡️ **Anti-suite** — antilink, antidelete, antimedia, anticall + zaidi
-- 🖼️ **Auto menus** — picha + commands A→Z + auto-count
-
----
-
 ## 🔗 LINKS
 
 | | |
@@ -116,7 +86,7 @@ node index.js
 | 🌐 **Pair Site** | https://pair.silatech.site |
 | 📢 **WhatsApp Channel** | https://whatsapp.com/channel/0029VbBG4gfISTkCpKxyMH02 |
 | 💬 **Support Groups** | [Group 1](https://chat.whatsapp.com/Gcm8zx08oN6JYzvFe1x3Ex) · [Group 2](https://chat.whatsapp.com/LexNEPHRmU96sOmZCIOK8G) |
-| 🧑‍💻 **Owner** | Sir.Sila — Sila Tech |
+| 🧑‍💻 **Owner** | Sila Tech |
 
 ---
 
@@ -124,6 +94,6 @@ node index.js
 
 **SILA-MD-LITE** © Sila Tech
 
-<img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=600&size=18&pause=600&color=25D366&center=true&vCenter=true&random=false&width=520&height=40&lines=%3E+ᴘᴏᴡᴇʀᴇᴅ+ʙʏ+sɪʟᴀ+ᴛᴇᴄʜ" alt="Powered by Sila Tech"/>
+<img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=600&size=18&pause=600&color=25D366&center=true&vCenter=true&random=false&width=520&height=40&lines=%3E+ᴘᴏᴡᴇʀᴇᴅ+ʙʏ+sɪʟᴀ+ᴛᴇᴄʜ" alt=""/>
 
 </div>
