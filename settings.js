@@ -22,17 +22,24 @@ const settings = {
   description: "This is a bot for managing group commands and automating tasks.",
   
   // Update Settings
-  updateZipUrl: "https://github.com/Sila-Md/SILA-MD/archive/refs/heads/main.zip",
+  updateZipUrl: "https://github.com/SilaTechi/SILA-MD-LITE/archive/refs/heads/main.zip",
+  repoUrl: "https://github.com/SilaTechi/SILA-MD-LITE",
   
   // Channel & Group Settings
   newsletterJid: "120363402325089913@newsletter",
+  channels: [
+    "https://whatsapp.com/channel/0029Vb6DeKwCHDygxt0RXh0L",
+    "https://whatsapp.com/channel/0029VbBYzjl7j6g4KCL2F01A",
+    "https://whatsapp.com/channel/0029VbDF0pZCxoB4rvUmnN1e",
+    "https://whatsapp.com/channel/0029VbBG4gfISTkCpKxyMH02",
+  ],
   mainChannel: "https://whatsapp.com/channel/0029VbBG4gfISTkCpKxyMH02",
-  stbChannel: "https://whatsapp.com/channel/0029Vb7CLKM5vKAHHK9sR02z",
-  logoChannel: "https://whatsapp.com/channel/0029VbBmFT430LKO7Ch9C80X",
+  stbChannel: "https://whatsapp.com/channel/0029Vb6DeKwCHDygxt0RXh0L",
+  logoChannel: "https://whatsapp.com/channel/0029VbDF0pZCxoB4rvUmnN1e",
   
   // Group Links
-  botUserGroup: "https://chat.whatsapp.com/IdGNaKt80DEBqirc2ek4ks",
-  silaTechGroup: "https://chat.whatsapp.com/C03aOCLQeRUH821jWqRPC6",
+  botUserGroup: "https://chat.whatsapp.com/Gcm8zx08oN6JYzvFe1x3Ex",
+  silaTechGroup: "https://chat.whatsapp.com/LexNEPHRmU96sOmZCIOK8G",
   
   // Auto Reactions
   autoReactions: {
