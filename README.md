@@ -79,14 +79,7 @@ node index.js
 
 ---
 
-## 🔗 LINKS
-
-| | |
-|---|---|
-| 🌐 **Pair Site** | https://pair.silatech.site |
-| 📢 **WhatsApp Channel** | https://whatsapp.com/channel/0029VbBG4gfISTkCpKxyMH02 |
-| 💬 **Support Groups** | [Group 1](https://chat.whatsapp.com/Gcm8zx08oN6JYzvFe1x3Ex) · [Group 2](https://chat.whatsapp.com/LexNEPHRmU96sOmZCIOK8G) |
-| 🧑‍💻 **Owner** | Sila Tech |
+# 🧑‍💻 **Owner** | Sila Tech 
 
 ---
 
