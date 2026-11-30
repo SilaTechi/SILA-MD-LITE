@@ -2,6 +2,8 @@ const fs = require('fs');
 const path = require('path');
 const fetch = require('node-fetch');
 const { callSilaProvider } = require('../sila/silaprovider');
+try { require('fs').mkdirSync(require('path').join(__dirname, '../silamd'), { recursive: true }); } catch (e) {}
+
 
 const USER_GROUP_DATA = path.join(__dirname, '../silamd/userGroupData.json');
 

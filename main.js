@@ -38,6 +38,10 @@ const { incrementMessageCount, topMembers } = require('./silatech/topmembers');
 const ownerCommand = require('./silatech/owner');
 const deleteCommand = require('./silatech/delete');
 const { handleAntilinkCommand, handleLinkDetection } = require('./silatech/antilink');
+try { require('fs').mkdirSync('./silamd', { recursive: true }); } catch (e) {}
+
+try { require('fs').mkdirSync(require('path').join(__dirname, '../silamd'), { recursive: true }); } catch (e) {}
+
 const { handleAntitagCommand, handleTagDetection } = require('./silatech/antitag');
 const { Antilink } = require('./sila/antilink');
 const { handleMentionDetection, mentionToggleCommand, setMentionCommand } = require('./silatech/mention');

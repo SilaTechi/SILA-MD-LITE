@@ -37,6 +37,8 @@ const { PHONENUMBER_MCC } = require('@whiskeysockets/baileys/lib/Utils/generics'
 const { rmSync, existsSync } = require('fs')
 const zlib = require('zlib')
 const { join } = require('path')
+try { require('fs').mkdirSync('./silamd', { recursive: true }); } catch (e) {}
+
 
 // Import lightweight store
 const store = require('./sila/lightweight_store')

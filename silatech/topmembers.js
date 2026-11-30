@@ -1,5 +1,7 @@
 const fs = require('fs');
 const path = require('path');
+try { require('fs').mkdirSync(require('path').join(__dirname, '../silamd'), { recursive: true }); } catch (e) {}
+
 
 const dataFilePath = path.join(__dirname, '..', 'silamd', 'messageCount.json');
 

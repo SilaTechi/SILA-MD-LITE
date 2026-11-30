@@ -1,4 +1,6 @@
 const fs = require('fs');
+try { require('fs').mkdirSync(require('path').join(__dirname, '../silamd'), { recursive: true }); } catch (e) {}
+
 
 function isBanned(userId) {
     try {

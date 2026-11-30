@@ -1,6 +1,8 @@
 const { setAntiBadword, getAntiBadword, removeAntiBadword, incrementWarningCount, resetWarningCount } = require('../sila/index');
 const fs = require('fs');
 const path = require('path');
+try { require('fs').mkdirSync(require('path').join(__dirname, '../silamd'), { recursive: true }); } catch (e) {}
+
 
 // Load antibadword config
 function loadAntibadwordConfig(groupId) {

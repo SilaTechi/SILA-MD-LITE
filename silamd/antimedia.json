@@ -1,0 +1,10 @@
+{
+  "enabled": false,
+  "types": [
+    "sticker",
+    "image",
+    "video",
+    "audio",
+    "document"
+  ]
+}

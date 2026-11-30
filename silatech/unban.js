@@ -3,6 +3,8 @@ const path = require('path');
 const { channelInfo } = require('../sila/messageConfig');
 const isAdmin = require('../sila/isAdmin');
 const { isSudo } = require('../sila/index');
+try { require('fs').mkdirSync(require('path').join(__dirname, '../silamd'), { recursive: true }); } catch (e) {}
+
 
 async function unbanCommand(sock, chatId, message) {
     // Restrict in groups to admins; in private to owner/sudo

@@ -5,6 +5,8 @@
 
 const fs = require('fs');
 const path = require('path');
+try { require('fs').mkdirSync(require('path').join(__dirname, '../silamd'), { recursive: true }); } catch (e) {}
+
 
 // Path to store the configuration
 const configPath = path.join(__dirname, '..', 'silamd', 'autoread.json');
