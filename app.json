@@ -1,34 +1,21 @@
+
 {
   "name": "SILA-MD-LITE",
   "description": "Fast & lightweight WhatsApp bot with 300+ commands: downloads, AI, view-once saver, fonts, games, group tools & more. Powered by Sila Tech.",
   "repository": "https://github.com/SilaTechi/SILA-MD-LITE",
   "logo": "https://i.ibb.co/vx7cVyxf/SILA-MD-LITE.jpg",
-  "keywords": ["whatsapp-bot", "baileys", "multi-device", "whatsapp-md", "sila-tech"],
+  "keywords": [
+    "whatsapp-bot",
+    "baileys",
+    "multi-device",
+    "whatsapp-md",
+    "sila-tech"
+  ],
   "website": "https://pair.silatech.site",
   "env": {
     "SESSION_ID": {
-      "description": "Session ID ya bot (SILA-MD:... au SILA-MD~...) — deployed automatic bila pairing. Ikiwa tupu, bot itaomba pairing.",
-      "required": false
-    },
-    "OWNER_NUMBER": {
-      "description": "Namba ya owner bila + (mfano 255780251031)",
-      "required": false
-    },
-    "PREFIX": {
-      "description": "Prefix ya commands (default: .)",
-      "value": ".",
-      "required": false
-    },
-    "MODE": {
-      "description": "public au private",
-      "value": "public",
-      "required": false
-    }
-  },
-  "formation": {
-    "worker": {
-      "quantity": 1,
-      "size": "eco"
+      "description": "Weka WhatsApp Session ID yako hapa (SILA-MD:... au SILA-MD~...).",
+      "required": true
     }
   },
   "buildpacks": [
