@@ -2,6 +2,7 @@ const fs = require('fs');
 const { channelInfo } = require('../sila/messageConfig');
 const isAdmin = require('../sila/isAdmin');
 const { isSudo } = require('../sila/index');
+const { getBanned, saveBanned } = require('../sila/isBanned');
 try { require('fs').mkdirSync(require('path').join(__dirname, '../silamd'), { recursive: true }); } catch (e) {}
 
 
@@ -57,10 +58,10 @@ async function banCommand(sock, chatId, message) {
 
     try {
         // Add user to banned list
-        const bannedUsers = JSON.parse(fs.readFileSync('./silamd/banned.json'));
+        const bannedUsers = getBanned();
         if (!bannedUsers.includes(userToBan)) {
             bannedUsers.push(userToBan);
-            fs.writeFileSync('./silamd/banned.json', JSON.stringify(bannedUsers, null, 2));
+            saveBanned(bannedUsers);
             
             await sock.sendMessage(chatId, { 
                 text: `Successfully banned @${userToBan.split('@')[0]}!`,
