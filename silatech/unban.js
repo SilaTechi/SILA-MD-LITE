@@ -3,6 +3,7 @@ const path = require('path');
 const { channelInfo } = require('../sila/messageConfig');
 const isAdmin = require('../sila/isAdmin');
 const { isSudo } = require('../sila/index');
+const { getBanned, saveBanned } = require('../sila/isBanned');
 try { require('fs').mkdirSync(require('path').join(__dirname, '../silamd'), { recursive: true }); } catch (e) {}
 
 
@@ -48,11 +49,11 @@ async function unbanCommand(sock, chatId, message) {
     }
 
     try {
-        const bannedUsers = JSON.parse(fs.readFileSync('./silamd/banned.json'));
+        const bannedUsers = getBanned();
         const index = bannedUsers.indexOf(userToUnban);
         if (index > -1) {
             bannedUsers.splice(index, 1);
-            fs.writeFileSync('./silamd/banned.json', JSON.stringify(bannedUsers, null, 2));
+            saveBanned(bannedUsers);
             
             await sock.sendMessage(chatId, { 
                 text: `Successfully unbanned ${userToUnban.split('@')[0]}!`,
