@@ -1,4 +1,23 @@
 require('./settings')
+try { require('dotenv').config() } catch (e) {}
+
+// ==================== ENVIRONMENT DETECTION ====================
+// Heroku huweka DYNO kwenye kila dyno. Panel/VPS/local hazina.
+const isHeroku = !!(process.env.DYNO || process.env.HEROKU_APP_NAME)
+
+// Heroku inahitaji web process ifungue PORT ndani ya sekunde 60 (la sivyo H20 Boot timeout + SIGKILL)
+if (process.env.PORT || isHeroku) {
+    try {
+        require('http').createServer((req, res) => {
+            res.writeHead(200, { 'Content-Type': 'text/plain' })
+            res.end('SILA-MD-LITE is running')
+        }).listen(process.env.PORT || 3000, '0.0.0.0', () => {
+            console.log('🌐 Web server listening on port ' + (process.env.PORT || 3000))
+        })
+    } catch (e) { console.log('Web server error:', e.message) }
+}
+// ==================== /ENVIRONMENT DETECTION ====================
+
 const { Boom } = require('@hapi/boom')
 const fs = require('fs')
 const chalk = require('chalk')
@@ -73,54 +92,171 @@ global.themeemoji = "•"
 const pairingCode = true
 const useMobile = process.argv.includes("--mobile")
 
-// Only create readline interface if we're in an interactive environment
-const rl = process.stdin.isTTY ? readline.createInterface({ input: process.stdin, output: process.stdout }) : null
-const question = (text) => {
-    if (rl) {
-        return new Promise((resolve) => rl.question(text, resolve))
-    } else {
-        // In non-interactive environment, use ownerNumber from settings
-        return Promise.resolve(settings.ownerNumber || phoneNumber)
+// ==================== TERMINAL INPUT (Panel / VPS) ====================
+// Inafanya kazi kwenye Pterodactyl panel pia (stdin ya panel si TTY, lakini readline inasoma).
+// Ikirudisha null maana terminal haina input (hakuna anayeweza kuandika).
+let _rl = null
+let _closed = false
+let _waiter = null
+const _lines = []
+function _initInput() {
+    if (_rl) return
+    _rl = readline.createInterface({ input: process.stdin })
+    _rl.on('line', (l) => {
+        if (_waiter) { const w = _waiter; _waiter = null; w(l.trim()) } else _lines.push(l.trim())
+    })
+    _rl.on('close', () => {
+        _closed = true
+        if (_waiter) { const w = _waiter; _waiter = null; w(null) }
+    })
+}
+function closeInput() {
+    try { if (_rl && !_closed) _rl.close() } catch (e) {}
+}
+function ask(text) {
+    _initInput()
+    process.stdout.write(text)
+    if (_lines.length) return Promise.resolve(_lines.shift())
+    if (_closed) return Promise.resolve(null)
+    return new Promise((resolve) => { _waiter = resolve })
+}
+
+const SESSION_PREFIXES = ['SILA-MD:', 'SILA-MD~', 'CIPHER-MD~', 'SILA~', 'SILA:', 'SILA']
+
+// Soma SESSION_ID kutoka environment au faili la .env (inasomwa upya kila mara)
+function readEnvSession() {
+    let sid = process.env.SESSION_ID || ''
+    if ((!sid || !sid.trim()) && existsSync('./.env')) {
+        try {
+            const m = fs.readFileSync('./.env', 'utf8').match(/^SESSION_ID[ \t]*=[ \t]*["']?([^\r\n"']*)["']?[ \t]*$/m)
+            if (m) sid = m[1]
+        } catch (e) {}
+    }
+    sid = (sid || '').trim()
+    return sid || null
+}
+
+// Weka session kwenye ./session/creds.json. Inarudisha true ikifanikiwa.
+function extractSession(SESSION_ID) {
+    try {
+        let sessdata = SESSION_ID.trim()
+        for (const prefix of SESSION_PREFIXES) {
+            if (sessdata.startsWith(prefix)) {
+                sessdata = sessdata.substring(prefix.length).trim()
+                break
+            }
+        }
+        const compressedBuffer = Buffer.from(sessdata, 'base64')
+        let sessionBuffer
+        try {
+            sessionBuffer = zlib.gunzipSync(compressedBuffer)
+        } catch {
+            sessionBuffer = compressedBuffer
+        }
+        JSON.parse(sessionBuffer.toString('utf8'))
+        fs.mkdirSync('./session', { recursive: true })
+        fs.writeFileSync('./session/creds.json', sessionBuffer)
+        console.log(chalk.green('✔ Session extracted successfully (SESSION_ID auto-connect, no pairing)'))
+        return true
+    } catch (err) {
+        console.log(chalk.red('✖ SESSION_ID si sahihi / Failed to extract session: ' + err.message))
+        return false
     }
 }
+
+// Subiri mpaka SESSION_ID iwekwe kwenye .env (bila kuzima bot)
+async function waitForEnvSession() {
+    console.log(chalk.yellow('\n➜ Weka SESSION_ID yako kwenye faili la .env, mfano:'))
+    console.log(chalk.cyan('   SESSION_ID=SILA-MD~xxxxxxxxxxxx'))
+    console.log(chalk.yellow('   (Hifadhi faili - bot itaendelea yenyewe, hakuna haja ya kurestart)\n'))
+    let lastTried = null
+    while (true) {
+        const sid = readEnvSession()
+        if (sid && sid !== lastTried) {
+            lastTried = sid
+            if (extractSession(sid)) return
+            console.log(chalk.yellow('➜ Rekebisha SESSION_ID kwenye .env kisha hifadhi tena...'))
+        }
+        await delay(3000)
+    }
+}
+
+// Uliza namba ya WhatsApp kwa ajili ya pairing code
+async function askPhoneNumber() {
+    const pn = require('awesome-phonenumber')
+    while (true) {
+        const ans = await ask(chalk.bgBlack(chalk.greenBright('\nAndika namba yako ya WhatsApp\nFormat: 2557xxxxxxxx (bila + wala nafasi) : ')))
+        if (ans === null) return null
+        const num = ans.replace(/[^0-9]/g, '')
+        if (num && pn('+' + num).isValid()) return num
+        console.log(chalk.red('Namba si sahihi. Tumia namba kamili ya kimataifa bila + wala nafasi (mfano 255712345678).'))
+    }
+}
+
+// Inaamua njia ya kuunganisha bot (session au pairing) kulingana na mazingira
+async function ensureAuth() {
+    try { await _ensureAuth() } finally { closeInput() }
+}
+async function _ensureAuth() {
+    // Tayari imeunganishwa (creds zipo)
+    if (existsSync('./session/creds.json')) return
+
+    const envSession = readEnvSession()
+
+    // ---------- HEROKU: SESSION_ID tu (Config Vars) ----------
+    if (isHeroku) {
+        console.log(chalk.cyan('☁️  Heroku imegunduliwa → inatumia SESSION_ID (Config Vars)'))
+        if (!envSession) {
+            console.log(chalk.red('✖ SESSION_ID haipo! Nenda Heroku → Settings → Reveal Config Vars → weka SESSION_ID.'))
+            await new Promise(() => {}) // subiri (web server inabaki hai, dyno itarestart ukibadilisha Config Var)
+        }
+        if (!extractSession(envSession)) {
+            console.log(chalk.red('✖ SESSION_ID si sahihi. Tengeneza mpya kisha ibadilishe kwenye Config Vars.'))
+            await new Promise(() => {})
+        }
+        return
+    }
+
+    // ---------- PANEL / VPS / LOCAL ----------
+    console.log(chalk.cyan('🖥️  Panel/VPS imegunduliwa'))
+    if (envSession) {
+        console.log(chalk.cyan('➜ SESSION_ID imepatikana kwenye .env → inajaribu kuunganisha...'))
+        if (extractSession(envSession)) return
+        console.log(chalk.yellow('➜ SESSION_ID ya .env haifai, chagua njia nyingine hapa chini.'))
+    }
+
+    while (true) {
+        console.log(chalk.yellow('\n══════════ CHAGUA NJIA YA KUUNGANISHA ══════════'))
+        console.log(chalk.green('  [1] Pairing code  (andika namba hapa, upate code)'))
+        console.log(chalk.green('  [2] Session ID    (weka SESSION_ID kwenye .env)'))
+        console.log(chalk.yellow('════════════════════════════════════════════════'))
+        const choice = await ask(chalk.cyan('Andika 1 au 2 : '))
+
+        if (choice === null) {
+            // Hakuna terminal input -> tumia njia ya .env
+            console.log(chalk.yellow('⚠️ Terminal haikubali input → tumia njia ya SESSION_ID kwenye .env'))
+            await waitForEnvSession()
+            return
+        }
+        if (choice === '1') {
+            const num = await askPhoneNumber()
+            if (num === null) { await waitForEnvSession(); return }
+            global.phoneNumber = num
+            return
+        }
+        if (choice === '2') {
+            await waitForEnvSession()
+            return
+        }
+        console.log(chalk.red('Chaguo si sahihi. Andika 1 au 2 tu.'))
+    }
+}
+// ==================== /TERMINAL INPUT ====================
 
 
 async function startXeonBotInc() {
     // ==================== SESSION AUTH ====================
-    try {
-        let SESSION_ID = process.env.SESSION_ID || null;
-        if (!SESSION_ID && existsSync('./.env')) {
-            const m = fs.readFileSync('./.env', 'utf8').match(/^SESSION_ID\s*=\s*["']?(.+?)["']?\s*$/m);
-            if (m) SESSION_ID = m[1].trim();
-        }
-        if (SESSION_ID && SESSION_ID.trim() !== '' && !existsSync('./session/creds.json')) {
-            try {
-                let sessdata = SESSION_ID.trim();
-                const prefixes = ['SILA-MD:', 'SILA', 'CIPHER-MD~', 'SILA-MD~'];
-                for (const prefix of prefixes) {
-                    if (sessdata.startsWith(prefix)) {
-                        sessdata = sessdata.substring(prefix.length).trim();
-                        break;
-                    }
-                }
-                const compressedBuffer = Buffer.from(sessdata, 'base64');
-                let sessionBuffer;
-                try {
-                    sessionBuffer = zlib.gunzipSync(compressedBuffer);
-                } catch {
-                    sessionBuffer = compressedBuffer;
-                }
-                JSON.parse(sessionBuffer.toString('utf8'));
-                fs.mkdirSync('./session', { recursive: true });
-                fs.writeFileSync('./session/creds.json', sessionBuffer);
-                console.log('✔ Session extracted successfully (SESSION_ID auto-connect, no pairing)');
-            } catch (err) {
-                console.log('✖ Failed to extract session:', err.message, '→ falling back to pairing');
-            }
-        } else if (!SESSION_ID || SESSION_ID.trim() === '') {
-            console.log('➜ No SESSION_ID found → normal pairing (enter your phone number)');
-        }
-    } catch (e) { console.log('⚠️ SESSION AUTH error:', e.message); }
+    await ensureAuth()
     // ==================== /SESSION AUTH ====================
 
     let { version, isLatest } = await fetchLatestBaileysVersion()
@@ -265,14 +401,13 @@ async function startXeonBotInc() {
     if (pairingCode && !XeonBotInc.authState.creds.registered) {
         if (useMobile) throw new Error('Cannot use pairing code with mobile api')
 
-        let phoneNumber = global.phoneNumber || await question(chalk.bgBlack(chalk.greenBright('Please type your WhatsApp number\nFormat: 2557xxxxxxx (without + or spaces) : ')))
-        phoneNumber = String(phoneNumber).replace(/[^0-9]/g, '')
-
-        const pn = require('awesome-phonenumber');
-        if (!pn('+' + phoneNumber).isValid()) {
-            console.log(chalk.red('Invalid phone number. Use full international number without + or spaces.'));
-            process.exit(1);
+        let phoneNumber = global.phoneNumber || (isHeroku ? null : await askPhoneNumber())
+        if (!phoneNumber) {
+            console.log(chalk.red('✖ Hakuna namba wala session sahihi. Weka SESSION_ID sahihi kisha restart.'))
+            if (isHeroku) await new Promise(() => {})
+            process.exit(1)
         }
+        phoneNumber = String(phoneNumber).replace(/[^0-9]/g, '')
 
         let pairingDone = false
         XeonBotInc.ev.on('connection.update', async (u) => {
@@ -335,7 +470,7 @@ async function startXeonBotInc() {
             console.log(chalk.cyan(`< ================================================== >`))
             console.log(chalk.magenta(`\n${global.themeemoji || '•'} YT CHANNEL: SILATRIX22`))
             console.log(chalk.magenta(`${global.themeemoji || '•'} GITHUB: Sila-Md`))
-            console.log(chalk.magenta(`${global.themeemoji || '•'} WA NUMBER: ${owner}`))
+            console.log(chalk.magenta(`${global.themeemoji || '•'} WA NUMBER: ${(Array.isArray(owner) && owner.length) ? owner.join(', ') : (settings.ownerNumber || '')}`))
             console.log(chalk.magenta(`${global.themeemoji || '•'} CREDIT: Sir SILA`))
             console.log(chalk.green(`${global.themeemoji || '•'} 🤖 Bot Connected Successfully! ✅`))
         }
@@ -346,6 +481,11 @@ async function startXeonBotInc() {
                     rmSync('./session', { recursive: true, force: true })
                 } catch { }
                 console.log(chalk.red('Session logged out. Cleared for fresh pairing.'))
+                if (isHeroku) {
+                    // Usi-restart kwenye loop: SESSION_ID ile ile imekufa. Subiri ubadilishe Config Var.
+                    console.log(chalk.red('✖ SESSION_ID imekufa (logged out). Tengeneza mpya kisha ibadilishe kwenye Heroku Config Vars.'))
+                    return
+                }
             }
             // Always exit so the panel restarts a SINGLE clean socket
             // (in-process restarts create concurrent sockets -> Connection Closed on pairing)
